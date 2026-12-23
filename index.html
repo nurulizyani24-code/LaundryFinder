@@ -272,6 +272,19 @@ h2 {
 
 .payment strong {color:var(--navy)}
 
+.operating-hours {
+  background:#eef5fa;
+  padding:11px;
+  border-radius:9px;
+  margin-top:10px;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--ink);
+}
+
+.operating-hours strong {
+  color:var(--navy);
+}
 .extra {
   color:var(--muted);
   font-size:11px;
@@ -958,6 +971,11 @@ function renderResults() {
       <div class="payment">
         💳 <strong>Payment method:</strong><br>
         ${escapeHTML(place.payment)}
+      </div>
+      
+      <div class="operating-hours">
+        🕒 <strong>Operating Hours:</strong><br>
+        ${escapeHTML(place.hours || "Not available")}
       </div>
 
       <p class="extra">
