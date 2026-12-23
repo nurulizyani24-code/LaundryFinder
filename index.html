@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -262,19 +261,6 @@ h2 {
   font-size:15px;
 }
 
-.combined-price {
-  background:#eaf4f7;
-  border:1px solid #d8e9ee;
-  border-radius:9px;
-  padding:10px 11px;
-  margin-top:12px;
-  color:var(--navy);
-  font-size:12px;
-  line-height:1.5;
-}
-
-.combined-price strong {font-size:16px}
-
 .payment {
   background:#fff8e8;
   padding:11px;
@@ -380,20 +366,22 @@ footer {
     <button data-filter="batu">Batu Caves</button>
   </div>
 
-  <!-- SORTING OPTIONS -->
+  <!-- SORTING OPTIONS: WASHER, DRYER AND DISTANCE -->
   <div class="sort-row">
     <label for="sortSelect">Sort results:</label>
     <select id="sortSelect" aria-label="Sort laundry results">
       <option value="default">Default order</option>
-      <option value="price-asc">Combined price: Low to high</option>
-      <option value="price-desc">Combined price: High to low</option>
+      <option value="washer-asc">Washer price: Low to high</option>
+      <option value="washer-desc">Washer price: High to low</option>
+      <option value="dryer-asc">Dryer price: Low to high</option>
+      <option value="dryer-desc">Dryer price: High to low</option>
       <option value="distance-asc">Distance: Nearest to farthest</option>
       <option value="distance-desc">Distance: Farthest to nearest</option>
     </select>
   </div>
 
   <div class="sort-hint" id="sortHint">
-    Choose a sorting option to compare combined washing + drying prices or distance.
+    Choose to sort by washer price, dryer price, or distance from your detected location.
   </div>
 </section>
 
@@ -746,27 +734,13 @@ function priceNumber(value) {
   return match ? Number(match[1]) : null;
 }
 
-// CALCULATE COMBINED WASH + DRY PRICE
-function getCombinedPrice(place) {
-
-  // Use package price when available.
-  if (place.combo) {
-    const packagePrice = priceNumber(place.combo);
-    if (packagePrice !== null) return packagePrice;
-  }
-
-  // Otherwise, use the cheapest washer and dryer prices.
-  const washerPrices = (place.washers || [])
+// GET THE LOWEST LISTED PRICE FOR WASHERS OR DRYERS
+function getLowestPrice(items) {
+  const prices = (items || [])
     .map(item => priceNumber(item[1]))
     .filter(value => value !== null);
 
-  const dryerPrices = (place.dryers || [])
-    .map(item => priceNumber(item[1]))
-    .filter(value => value !== null);
-
-  if (!washerPrices.length || !dryerPrices.length) return null;
-
-  return Math.min(...washerPrices) + Math.min(...dryerPrices);
+  return prices.length ? Math.min(...prices) : null;
 }
 
 // ESCAPE HTML
@@ -818,12 +792,11 @@ function renderResults() {
     return matchesSearch && matchesFilter;
   });
 
-  // Calculate price and distance for each laundry.
+  // Calculate the lowest washer price, lowest dryer price and distance.
   filtered = filtered.map(place=>({
     ...place,
-
-    combinedPrice:getCombinedPrice(place),
-
+    washerPrice:getLowestPrice(place.washers),
+    dryerPrice:getLowestPrice(place.dryers),
     distance:userLocation &&
       Number.isFinite(place.lat) &&
       Number.isFinite(place.lon)
@@ -837,21 +810,37 @@ function renderResults() {
   }));
 
   // SORTING LOGIC
-  if (sortMode === "price-asc" || sortMode === "price-desc") {
+  if (sortMode === "washer-asc" || sortMode === "washer-desc") {
 
     filtered.sort((a,b)=>{
 
-      // Listings without price appear last.
-      if (a.combinedPrice === null) return 1;
-      if (b.combinedPrice === null) return -1;
+      // Listings without washer prices appear last.
+      if (a.washerPrice === null) return 1;
+      if (b.washerPrice === null) return -1;
 
-      return sortMode === "price-asc"
-        ? a.combinedPrice - b.combinedPrice
-        : b.combinedPrice - a.combinedPrice;
+      return sortMode === "washer-asc"
+        ? a.washerPrice - b.washerPrice
+        : b.washerPrice - a.washerPrice;
     });
 
     sortHint.textContent =
-      "Combined price uses the lowest listed washer + dryer prices, or the stated package price when available. Machine capacities may differ.";
+      "Washer prices are sorted using the lowest listed washer price at each laundry. Machine capacities may differ; listings without washer prices appear last.";
+
+  } else if (sortMode === "dryer-asc" || sortMode === "dryer-desc") {
+
+    filtered.sort((a,b)=>{
+
+      // Listings without dryer prices appear last.
+      if (a.dryerPrice === null) return 1;
+      if (b.dryerPrice === null) return -1;
+
+      return sortMode === "dryer-asc"
+        ? a.dryerPrice - b.dryerPrice
+        : b.dryerPrice - a.dryerPrice;
+    });
+
+    sortHint.textContent =
+      "Dryer prices are sorted using the lowest listed dryer price at each laundry. Machine capacities and drying durations may differ; listings without dryer prices appear last.";
 
   } else if (sortMode === "distance-asc" || sortMode === "distance-desc") {
 
@@ -880,7 +869,7 @@ function renderResults() {
   } else {
 
     sortHint.textContent =
-      "Choose a sorting option to compare combined washing + drying prices or distance from your detected location.";
+      "Choose to sort by washer price, dryer price, or distance from your detected location.";
   }
 
   countEl.textContent =
@@ -905,10 +894,6 @@ function renderResults() {
             ? `${Math.round(place.distance*1000)} m away`
             : `${place.distance.toFixed(2)} km away`)
       : "Location listed";
-
-    const combinedLabel = place.combo
-      ? "Listed wash-and-dry package"
-      : "Lowest listed washer + dryer";
 
     return `
     <article class="card">
@@ -944,29 +929,13 @@ function renderResults() {
         ${priceHTML(place.dryers)}
       </div>
 
-      <div class="combined-price">
-        <span>${combinedLabel}</span><br>
-        <strong>${place.combinedPrice === null
-          ? "Price unavailable"
-          : `RM ${place.combinedPrice.toFixed(2)}`}</strong>
-      </div>
-
-      ${place.combo ? `
-        <div class="price-heading">
-          ⭐ Special package
-        </div>
-        <div class="price-item">
-          <strong>${escapeHTML(place.combo)}</strong>
-        </div>
-      ` : ""}
-
       <div class="payment">
         💳 <strong>Payment method:</strong><br>
         ${escapeHTML(place.payment)}
       </div>
 
       <p class="extra">
-        Combined price is an estimate based on the lowest listed washer and dryer prices, unless a package price is stated. Machine capacities may differ. Please verify prices with the laundry operator.
+        Washer and dryer prices are listed separately. Machine capacities and drying durations may differ. Please verify prices with the laundry operator.
       </p>
 
       <a
@@ -1070,4 +1039,5 @@ renderResults();
 </script>
 </body>
 </html>
+
 
