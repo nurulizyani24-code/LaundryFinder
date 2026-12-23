@@ -87,16 +87,18 @@ button {
 button:hover {filter:brightness(.94)}
 button:disabled {opacity:.6;cursor:wait}
 
-input {
+input,select {
   width:100%;
   padding:12px 14px;
   border:1px solid var(--line);
   border-radius:10px;
   font-size:14px;
   outline:none;
+  background:white;
+  color:var(--ink);
 }
 
-input:focus {border-color:var(--blue)}
+input:focus,select:focus {border-color:var(--blue)}
 
 .hint {
   color:var(--muted);
@@ -132,6 +134,33 @@ input:focus {border-color:var(--blue)}
 .filters button.active {
   background:var(--blue);
   color:white;
+}
+
+.sort-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+
+.sort-row label {
+  color:var(--navy);
+  font-size:13px;
+  font-weight:700;
+}
+
+.sort-row select {
+  width:auto;
+  min-width:245px;
+  max-width:100%;
+}
+
+.sort-hint {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin-top:7px;
 }
 
 .section-head {
@@ -233,6 +262,19 @@ h2 {
   font-size:15px;
 }
 
+.combined-price {
+  background:#eaf4f7;
+  border:1px solid #d8e9ee;
+  border-radius:9px;
+  padding:10px 11px;
+  margin-top:12px;
+  color:var(--navy);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.combined-price strong {font-size:16px}
+
 .payment {
   background:#fff8e8;
   padding:11px;
@@ -242,9 +284,7 @@ h2 {
   line-height:1.5;
 }
 
-.payment strong {
-  color:var(--navy);
-}
+.payment strong {color:var(--navy)}
 
 .extra {
   color:var(--muted);
@@ -288,6 +328,8 @@ footer {
   .toolbar {align-items:stretch}
   .toolbar button {width:100%}
   .section-head {align-items:start;flex-direction:column}
+  .sort-row {align-items:stretch;flex-direction:column}
+  .sort-row select {width:100%;min-width:0}
 }
 </style>
 </head>
@@ -337,6 +379,22 @@ footer {
     <button data-filter="melawati">Melawati</button>
     <button data-filter="batu">Batu Caves</button>
   </div>
+
+  <!-- SORTING OPTIONS -->
+  <div class="sort-row">
+    <label for="sortSelect">Sort results:</label>
+    <select id="sortSelect" aria-label="Sort laundry results">
+      <option value="default">Default order</option>
+      <option value="price-asc">Combined price: Low to high</option>
+      <option value="price-desc">Combined price: High to low</option>
+      <option value="distance-asc">Distance: Nearest to farthest</option>
+      <option value="distance-desc">Distance: Farthest to nearest</option>
+    </select>
+  </div>
+
+  <div class="sort-hint" id="sortHint">
+    Choose a sorting option to compare combined washing + drying prices or distance.
+  </div>
 </section>
 
 <div class="section-head">
@@ -356,13 +414,7 @@ footer {
 
 <script>
 
-/*
-  LAUNDRY DATABASE
-
-  Prices are in Malaysian Ringgit (RM).
-  Coordinates are null until verified.
-  Add latitude and longitude to enable actual distance sorting.
-*/
+/* LAUNDRY DATABASE */
 
 const laundries = [
 {
@@ -418,7 +470,7 @@ dryers:[["Dryer","RM 5"]],
 combo:"3-in-1 Wash & Dry: RM 11",
 payment:"Token / LB PayLinker cashless payment system",
 map:"https://maps.app.goo.gl/kSbvUa7f8FHsV1up8",
-lat:3.23671,lon:101.71915 // approx (Taman Mutiara Gombak 1 area)
+lat:3.23671,lon:101.71915
 },
 
 {
@@ -430,7 +482,7 @@ dryers:[["Dryer","RM 5"]],
 combo:"3-in-1 Wash & Dry: RM 11",
 payment:"Token / LB PayLinker cashless payment system",
 map:"https://maps.app.goo.gl/iN68Tkr8i7isf27P8",
-lat:3.2391634,lon:101.7002954 // approx (Jalan Prima SG 3/2)
+lat:3.2391634,lon:101.7002954
 },
 
 {
@@ -441,7 +493,7 @@ washers:[["10kg washer","RM 5"],["15kg washer","RM 6"],["28kg washer","RM 12"],[
 dryers:[["15kg dryer (30 min)","RM 6"],["32kg dryer (36 min)","RM 9"]],
 payment:"Token",
 map:"https://maps.app.goo.gl/Xjed9Q8wHNxMVuDL8",
-lat:3.24,lon:101.70 // approx (rounded pin)
+lat:3.24,lon:101.70
 },
 
 {
@@ -452,7 +504,7 @@ washers:[["14kg washer","RM 5"],["28kg washer","RM 9"]],
 dryers:[["14kg dryer","RM 5"]],
 payment:"Coins / Token / E-wallet QR",
 map:"https://maps.app.goo.gl/1WSmSqtM7bU5JcUAA",
-lat:3.20836,lon:101.71007 // Idaman Sutera Condominium
+lat:3.20836,lon:101.71007
 },
 
 {
@@ -464,7 +516,7 @@ dryers:[["Dryer","RM 5"]],
 combo:"3-in-1 Wash & Dry: RM 11",
 payment:"Token / LB PayLinker cashless payment system",
 map:"https://maps.app.goo.gl/vgM9RpjQPRV3Fqid7",
-lat:3.20905,lon:101.749761 // approx (Jalan Negara 2, Taman Melawati)
+lat:3.20905,lon:101.749761
 },
 
 {
@@ -486,7 +538,7 @@ washers:[["12kg washer","RM 5"],["15kg washer","RM 6"],["27kg washer","RM 11"]],
 dryers:[["13kg dryer","RM 4"],["24kg dryer","RM 7"]],
 payment:"Token",
 map:"https://maps.app.goo.gl/xxk6FVpzaPC4tA6S9",
-lat:3.24119,lon:101.70624 // approx (Jalan SG 3/1)
+lat:3.24119,lon:101.70624
 },
 
 {
@@ -497,7 +549,7 @@ washers:[["12kg washer","RM 5.50"],["16kg washer","RM 8.50"],["32kg washer","RM 
 dryers:[["19kg dryer","RM 6"]],
 payment:"Token",
 map:"https://maps.app.goo.gl/443NdQ4VFcAgtiMt8",
-lat:3.22547,lon:101.70185 // approx (Taman Gombak Ria area)
+lat:3.22547,lon:101.70185
 },
 
 {
@@ -509,7 +561,7 @@ dryers:[["Dryer","RM 5"]],
 combo:"3-in-1 Wash & Dry: RM 11",
 payment:"Token / LB PayLinker cashless payment system",
 map:"https://maps.app.goo.gl/McXkgr3eZ8qp9ZHp7",
-lat:3.2377114,lon:101.6987693 // approx (15, Jalan SG 1/6, next to No. 12)
+lat:3.2377114,lon:101.6987693
 },
 
 {
@@ -543,7 +595,7 @@ washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
 dryers:[["19kg dryer","RM 6"]],
 payment:"dobiQueen App",
 map:"https://maps.app.goo.gl/Tqhcd4r1U28F6upDA",
-lat:3.21,lon:101.75 // approx (rounded pin)
+lat:3.21,lon:101.75
 },
 
 {
@@ -554,7 +606,7 @@ washers:[["12kg washer","RM 4.50"],["15kg washer","RM 7.50"],["28kg washer","RM 
 dryers:[["Dryer","RM 7"]],
 payment:"Coins",
 map:"https://maps.app.goo.gl/zb2iVPW3aEYbW8Wz7",
-lat:3.22529,lon:101.72290 // approx (Jalan Taman Melati 11)
+lat:3.22529,lon:101.72290
 },
 
 {
@@ -578,7 +630,7 @@ dryers:[["Dryer","RM 5"]],
 combo:"3-in-1 Wash & Dry: RM 11",
 payment:"Token / LB PayLinker cashless payment system",
 map:"https://maps.app.goo.gl/3g7Qzp7bgg2KPHMw8",
-lat:3.24119,lon:101.70624 // approx (Jalan SG 3/1)
+lat:3.24119,lon:101.70624
 },
 
 {
@@ -589,7 +641,7 @@ washers:[["18kg washer","RM 7"],["28kg washer","RM 11"]],
 dryers:[["14kg dryer","RM 4"],["21kg dryer","RM 6"],["28kg dryer","RM 8"]],
 payment:"Token / QR",
 map:"https://maps.app.goo.gl/vukHk67Ap5beV5e56",
-lat:3.24,lon:101.71 // approx (rounded pin)
+lat:3.24,lon:101.71
 },
 
 {
@@ -600,7 +652,7 @@ washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
 dryers:[["19kg dryer","RM 6"]],
 payment:"dobiQueen App",
 map:"https://maps.app.goo.gl/U7ZFj2wgYKVhJpFw9",
-lat:3.24,lon:101.70 // approx (rounded pin)
+lat:3.24,lon:101.70
 },
 
 {
@@ -622,7 +674,7 @@ washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
 dryers:[["19kg dryer","RM 6"]],
 payment:"dobiQueen App",
 map:"https://maps.app.goo.gl/Vhdr3HKKyW61pDno8",
-lat:3.22547,lon:101.70185 // approx (Taman Gombak Ria area)
+lat:3.22547,lon:101.70185
 },
 
 {
@@ -644,7 +696,7 @@ washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
 dryers:[["19kg dryer","RM 6"]],
 payment:"dobiQueen App",
 map:"https://maps.app.goo.gl/qnBXRNbtqgz9WYCv5",
-lat:3.26,lon:101.68 // approx (Jalan 2A/1, Fasa 2A Bandar Baru Selayang)
+lat:3.26,lon:101.68
 },
 
 {
@@ -660,17 +712,19 @@ lat:3.2519582,lon:101.6872225
 
 ];
 
-// Elements
+// ELEMENTS
 const resultsEl = document.getElementById("results");
 const countEl = document.getElementById("count");
 const statusEl = document.getElementById("status");
 const locateBtn = document.getElementById("locateBtn");
 const searchInput = document.getElementById("searchInput");
+const sortSelect = document.getElementById("sortSelect");
+const sortHint = document.getElementById("sortHint");
 
 let selectedFilter = "all";
 let userLocation = null;
 
-// Calculate distance using Haversine formula
+// DISTANCE CALCULATION: HAVERSINE FORMULA
 function distanceKm(lat1,lon1,lat2,lon2) {
   const rad = value => value*Math.PI/180;
   const R = 6371;
@@ -686,7 +740,36 @@ function distanceKm(lat1,lon1,lat2,lon2) {
   return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
-// Escape HTML
+// CONVERT PRICE TEXT INTO NUMBER
+function priceNumber(value) {
+  const match = String(value ?? "").match(/(\d+(?:\.\d{1,2})?)/);
+  return match ? Number(match[1]) : null;
+}
+
+// CALCULATE COMBINED WASH + DRY PRICE
+function getCombinedPrice(place) {
+
+  // Use package price when available.
+  if (place.combo) {
+    const packagePrice = priceNumber(place.combo);
+    if (packagePrice !== null) return packagePrice;
+  }
+
+  // Otherwise, use the cheapest washer and dryer prices.
+  const washerPrices = (place.washers || [])
+    .map(item => priceNumber(item[1]))
+    .filter(value => value !== null);
+
+  const dryerPrices = (place.dryers || [])
+    .map(item => priceNumber(item[1]))
+    .filter(value => value !== null);
+
+  if (!washerPrices.length || !dryerPrices.length) return null;
+
+  return Math.min(...washerPrices) + Math.min(...dryerPrices);
+}
+
+// ESCAPE HTML
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g,char=>({
     "&":"&amp;",
@@ -697,7 +780,7 @@ function escapeHTML(value) {
   }[char]));
 }
 
-// Generate price items
+// GENERATE PRICE ITEMS
 function priceHTML(items) {
   if (!items || !items.length) {
     return '<div class="hint">Price not provided</div>';
@@ -711,10 +794,11 @@ function priceHTML(items) {
   `).join("");
 }
 
-// Render laundry cards
+// RENDER LAUNDRY CARDS
 function renderResults() {
 
   const keyword = searchInput.value.toLowerCase().trim();
+  const sortMode = sortSelect.value;
 
   let filtered = laundries.filter(place=>{
 
@@ -734,27 +818,69 @@ function renderResults() {
     return matchesSearch && matchesFilter;
   });
 
-  // Sort by distance only when valid coordinates exist.
-  if (userLocation) {
-    filtered = filtered.map(place=>({
-      ...place,
-      distance:
-        Number.isFinite(place.lat) &&
-        Number.isFinite(place.lon)
-        ? distanceKm(
-            userLocation.lat,
-            userLocation.lon,
-            place.lat,
-            place.lon
-          )
-        : null
-    }));
+  // Calculate price and distance for each laundry.
+  filtered = filtered.map(place=>({
+    ...place,
+
+    combinedPrice:getCombinedPrice(place),
+
+    distance:userLocation &&
+      Number.isFinite(place.lat) &&
+      Number.isFinite(place.lon)
+      ? distanceKm(
+          userLocation.lat,
+          userLocation.lon,
+          place.lat,
+          place.lon
+        )
+      : null
+  }));
+
+  // SORTING LOGIC
+  if (sortMode === "price-asc" || sortMode === "price-desc") {
 
     filtered.sort((a,b)=>{
-      if(a.distance===null) return 1;
-      if(b.distance===null) return -1;
-      return a.distance-b.distance;
+
+      // Listings without price appear last.
+      if (a.combinedPrice === null) return 1;
+      if (b.combinedPrice === null) return -1;
+
+      return sortMode === "price-asc"
+        ? a.combinedPrice - b.combinedPrice
+        : b.combinedPrice - a.combinedPrice;
     });
+
+    sortHint.textContent =
+      "Combined price uses the lowest listed washer + dryer prices, or the stated package price when available. Machine capacities may differ.";
+
+  } else if (sortMode === "distance-asc" || sortMode === "distance-desc") {
+
+    if (!userLocation) {
+
+      sortHint.textContent =
+        "Please click Detect my location first. Distance sorting will work after your location is detected.";
+
+    } else {
+
+      filtered.sort((a,b)=>{
+
+        // Listings without coordinates appear last.
+        if (a.distance === null) return 1;
+        if (b.distance === null) return -1;
+
+        return sortMode === "distance-asc"
+          ? a.distance - b.distance
+          : b.distance - a.distance;
+      });
+
+      sortHint.textContent =
+        "Distance is calculated in a straight line from your detected location. Some coordinates are approximate; listings without coordinates appear last.";
+    }
+
+  } else {
+
+    sortHint.textContent =
+      "Choose a sorting option to compare combined washing + drying prices or distance from your detected location.";
   }
 
   countEl.textContent =
@@ -769,6 +895,7 @@ function renderResults() {
     return;
   }
 
+  // DISPLAY LAUNDRY CARDS
   resultsEl.innerHTML = filtered.map(place=>{
 
     let distanceLabel = userLocation
@@ -778,6 +905,10 @@ function renderResults() {
             ? `${Math.round(place.distance*1000)} m away`
             : `${place.distance.toFixed(2)} km away`)
       : "Location listed";
+
+    const combinedLabel = place.combo
+      ? "Listed wash-and-dry package"
+      : "Lowest listed washer + dryer";
 
     return `
     <article class="card">
@@ -813,6 +944,13 @@ function renderResults() {
         ${priceHTML(place.dryers)}
       </div>
 
+      <div class="combined-price">
+        <span>${combinedLabel}</span><br>
+        <strong>${place.combinedPrice === null
+          ? "Price unavailable"
+          : `RM ${place.combinedPrice.toFixed(2)}`}</strong>
+      </div>
+
       ${place.combo ? `
         <div class="price-heading">
           ⭐ Special package
@@ -828,8 +966,7 @@ function renderResults() {
       </div>
 
       <p class="extra">
-        Prices are based on collected information.
-        Please verify with the laundry operator.
+        Combined price is an estimate based on the lowest listed washer and dryer prices, unless a package price is stated. Machine capacities may differ. Please verify prices with the laundry operator.
       </p>
 
       <a
@@ -844,10 +981,13 @@ function renderResults() {
   }).join("");
 }
 
-// Search
+// SEARCH
 searchInput.addEventListener("input",renderResults);
 
-// Category filters
+// SORTING
+sortSelect.addEventListener("change",renderResults);
+
+// CATEGORY FILTERS
 document.querySelectorAll(".filters button").forEach(button=>{
   button.addEventListener("click",()=>{
 
@@ -861,7 +1001,7 @@ document.querySelectorAll(".filters button").forEach(button=>{
   });
 });
 
-// Detect user's location
+// DETECT USER LOCATION
 locateBtn.addEventListener("click",()=>{
 
   if (!("geolocation" in navigator)) {
@@ -924,9 +1064,10 @@ locateBtn.addEventListener("click",()=>{
   );
 });
 
-// Initial display
+// INITIAL DISPLAY
 renderResults();
 
 </script>
 </body>
 </html>
+
