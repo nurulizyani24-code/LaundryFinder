@@ -1,0 +1,933 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LaundryFinder | Your Laundry, Your Budget</title>
+
+<style>
+:root {
+  --navy:#032342;
+  --blue:#286b8e;
+  --teal:#dff2ef;
+  --ink:#203040;
+  --muted:#687887;
+  --bg:#f5f8fa;
+  --line:#e2e9ee;
+  --white:#fff;
+  --gold:#f1c66d;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  font-family:Inter,Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+
+header {
+  background:var(--navy);
+  color:white;
+  padding:30px 6vw 42px;
+}
+
+.brand {
+  font-size:13px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:.8;
+  font-weight:700;
+}
+
+h1 {
+  margin:10px 0 8px;
+  font-size:clamp(28px,5vw,42px);
+}
+
+header p {
+  margin:0;
+  max-width:650px;
+  color:#d9e5ec;
+  line-height:1.6;
+}
+
+main {
+  width:min(1100px,92%);
+  margin:-20px auto 45px;
+}
+
+.toolbar,.card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:0 8px 24px rgba(25,55,75,.06);
+}
+
+.toolbar {
+  padding:20px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  background:var(--blue);
+  color:white;
+  padding:12px 17px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover {filter:brightness(.94)}
+button:disabled {opacity:.6;cursor:wait}
+
+input {
+  width:100%;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  font-size:14px;
+  outline:none;
+}
+
+input:focus {border-color:var(--blue)}
+
+.hint {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  margin-top:5px;
+}
+
+#status {
+  margin-top:10px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+
+.search-area {margin-top:18px}
+
+.filters {
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+  flex-wrap:wrap;
+}
+
+.filters button {
+  background:white;
+  color:var(--blue);
+  border:1px solid var(--line);
+  padding:9px 13px;
+  font-size:12px;
+}
+
+.filters button.active {
+  background:var(--blue);
+  color:white;
+}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:12px;
+  margin:28px 2px 14px;
+}
+
+h2 {
+  font-size:21px;
+  margin:0;
+  color:var(--navy);
+}
+
+#count {
+  color:var(--muted);
+  font-size:13px;
+}
+
+#results {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:15px;
+}
+
+.card {padding:18px}
+
+.topline {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:start;
+}
+
+.card h3 {
+  margin:0 0 7px;
+  font-size:17px;
+  color:var(--navy);
+  line-height:1.4;
+}
+
+.distance {
+  background:var(--teal);
+  color:#205e58;
+  padding:6px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.address {
+  color:var(--muted);
+  font-size:12px;
+  margin:5px 0 14px;
+}
+
+.tag {
+  display:inline-block;
+  background:#f0f4f7;
+  color:#506576;
+  padding:5px 8px;
+  border-radius:6px;
+  font-size:11px;
+  margin-bottom:10px;
+}
+
+.price-heading {
+  color:var(--navy);
+  font-size:13px;
+  font-weight:700;
+  margin:12px 0 7px;
+}
+
+.price-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+
+.price-item {
+  background:#f4f7f9;
+  border-radius:8px;
+  padding:9px 10px;
+  flex:1 1 110px;
+}
+
+.price-item span {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:4px;
+}
+
+.price-item strong {
+  color:var(--navy);
+  font-size:15px;
+}
+
+.payment {
+  background:#fff8e8;
+  padding:11px;
+  border-radius:9px;
+  margin-top:13px;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.payment strong {
+  color:var(--navy);
+}
+
+.extra {
+  color:var(--muted);
+  font-size:11px;
+  margin:9px 0 13px;
+}
+
+.maplink {
+  display:block;
+  text-align:center;
+  background:var(--blue);
+  color:white;
+  padding:11px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.maplink:hover {filter:brightness(.9)}
+
+.empty {
+  grid-column:1/-1;
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  color:var(--muted);
+  line-height:1.5;
+  border:1px solid var(--line);
+}
+
+footer {
+  text-align:center;
+  padding:0 20px 30px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+@media(max-width:560px) {
+  .toolbar {align-items:stretch}
+  .toolbar button {width:100%}
+  .section-head {align-items:start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">GENE 4301 · Community Project</div>
+  <h1>LaundryFinder</h1>
+  <p>
+    Your laundry, your budget! Find nearby laundry options,
+    compare washing and drying prices, and discover affordable
+    alternatives around IIUM Gombak and surrounding areas.
+  </p>
+</header>
+
+<main>
+
+<section class="toolbar">
+  <div style="flex:1;min-width:220px">
+    <strong>📍 Find laundry near me</strong>
+    <div class="hint">
+      Detect your location to prepare nearby laundry recommendations.
+    </div>
+    <div id="status" aria-live="polite">
+      Your location has not been detected yet.
+    </div>
+  </div>
+
+  <button id="locateBtn" type="button">
+    📍 Detect my location
+  </button>
+</section>
+
+<section class="search-area">
+  <input
+    id="searchInput"
+    type="search"
+    placeholder="🔍 Search laundry name or area..."
+    aria-label="Search laundry"
+  >
+
+  <div class="filters">
+    <button class="active" data-filter="all">All laundries</button>
+    <button data-filter="iium">IIUM Mahallah</button>
+    <button data-filter="gombak">Gombak</button>
+    <button data-filter="melawati">Melawati</button>
+    <button data-filter="batu">Batu Caves</button>
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Available laundry options</h2>
+  <span id="count">26 locations listed</span>
+</div>
+
+<section id="results" aria-live="polite"></section>
+
+</main>
+
+<footer>
+  LaundryFinder is a student project prototype.<br>
+  Prices and payment methods are based on collected information
+  and should be verified with individual laundry operators.
+</footer>
+
+<script>
+
+/*
+  LAUNDRY DATABASE
+
+  Prices are in Malaysian Ringgit (RM).
+  Coordinates are null until verified.
+  Add latitude and longitude to enable actual distance sorting.
+*/
+
+const laundries = [
+
+{
+name:"CuciBaju @ Mahallah Aminah",
+area:"IIUM Mahallah",
+address:"Mahallah Aminah, IIUM Gombak",
+washers:[["Small washer","RM 4"],["Large washer","RM 5"]],
+dryers:[["Dryer","RM 4"]],
+payment:"Specific laundry card",
+map:"https://maps.app.goo.gl/DTCUqyZcatzKYFwa9?g_st=ic",
+lat:null,lon:null
+},
+
+{
+name:"Laundry @ Mahallah Maryam",
+area:"IIUM Mahallah",
+address:"Mahallah Maryam, IIUM Gombak",
+washers:[["14kg washer","RM 5"]],
+dryers:[["14kg dryer","RM 5"],["Additional 6 minutes","RM 1"]],
+payment:"Insert coins / Scan QR",
+map:"https://maps.app.goo.gl/9XsZyMMadxzPPmpn7?g_st=ic",
+lat:null,lon:null
+},
+
+{
+name:"Cuci Baju Mahallah Salahuddin",
+area:"IIUM Mahallah",
+address:"Mahallah Salahuddin, IIUM Gombak",
+washers:[["14kg washer","RM 4"]],
+dryers:[["14kg dryer","RM 4"]],
+payment:"QR / Coins",
+map:"https://maps.app.goo.gl/2wrD3LuozJSiFieH9",
+lat:null,lon:null
+},
+
+{
+name:"Laundromat Mahallah Safiyyah",
+area:"IIUM Mahallah",
+address:"Mahallah Safiyyah, IIUM Gombak",
+washers:[["Washer","RM 4"]],
+dryers:[["Dryer","RM 3"]],
+payment:"Coins (50 sen only)",
+map:"https://maps.app.goo.gl/bccMXxrYZhV24xAJ6",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar MegaStore Taman Mutiara Gombak",
+area:"Gombak",
+address:"KM 11, Jalan Gombak, Taman Mutiara Gombak",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/kSbvUa7f8FHsV1up8",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar MegaStore Prima Seri Gombak",
+area:"Gombak",
+address:"Prima Seri Gombak",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/iN68Tkr8i7isf27P8",
+lat:null,lon:null
+},
+
+{
+name:"Cuci Express Laundry",
+area:"Gombak",
+address:"Jalan SG 1/9, Taman Sri Gombak",
+washers:[["10kg washer","RM 5"],["15kg washer","RM 6"],["28kg washer","RM 12"],["32kg washer","RM 12"]],
+dryers:[["15kg dryer (30 min)","RM 6"],["32kg dryer (36 min)","RM 9"]],
+payment:"Token",
+map:"https://maps.app.goo.gl/Xjed9Q8wHNxMVuDL8",
+lat:null,lon:null
+},
+
+{
+name:"Orangie Laundry",
+area:"Gombak",
+address:"Idaman Sutera, Jalan Gombak, Medan Idaman",
+washers:[["14kg washer","RM 5"],["28kg washer","RM 9"]],
+dryers:[["14kg dryer","RM 5"]],
+payment:"Coins / Token / E-wallet QR",
+map:"https://maps.app.goo.gl/1WSmSqtM7bU5JcUAA",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar Self Service Laundry Taman Melawati",
+area:"Melawati",
+address:"Taman Melawati",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/vgM9RpjQPRV3Fqid7",
+lat:null,lon:null
+},
+
+{
+name:"Dobibuns Laundromat",
+area:"Melawati",
+address:"Saville @ Melawati, Desa Melawati",
+washers:[["14kg washer","RM 7"],["28kg washer","RM 12"]],
+dryers:[["Dryer","RM 7"]],
+payment:"Token / QR",
+map:"https://maps.app.goo.gl/SVYLamUNXGS5Nqqk6",
+lat:null,lon:null
+},
+
+{
+name:"Dobi Bubblelab Sri Gombak",
+area:"Gombak",
+address:"Sri Gombak",
+washers:[["12kg washer","RM 5"],["15kg washer","RM 6"],["27kg washer","RM 11"]],
+dryers:[["13kg dryer","RM 4"],["24kg dryer","RM 7"]],
+payment:"Token",
+map:"https://maps.app.goo.gl/xxk6FVpzaPC4tA6S9",
+lat:null,lon:null
+},
+
+{
+name:"Rainbow Laundry Self-Service",
+area:"Gombak",
+address:"Taman Gombak Ria",
+washers:[["12kg washer","RM 5.50"],["16kg washer","RM 8.50"],["32kg washer","RM 15"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"Token",
+map:"https://maps.app.goo.gl/443NdQ4VFcAgtiMt8",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar Mega Store Taman Industri Bolton",
+area:"Gombak",
+address:"Taman Industri Bolton",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/McXkgr3eZ8qp9ZHp7",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar Taman Desa Melawati",
+area:"Melawati",
+address:"Taman Desa Melawati",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/fwrL7cv3gnuiWeLo6",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Taman Melati",
+area:"Melawati",
+address:"Taman Melati, Kuala Lumpur",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/24eqvaaQ4CKWaNhq7",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Taman Melawati",
+area:"Melawati",
+address:"Taman Melawati, Kuala Lumpur",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/Tqhcd4r1U28F6upDA",
+lat:null,lon:null
+},
+
+{
+name:"Rainbow Laundry Taman Melati",
+area:"Melawati",
+address:"Jalan Taman Melati 11",
+washers:[["12kg washer","RM 4.50"],["15kg washer","RM 7.50"],["28kg washer","RM 12"]],
+dryers:[["Dryer","RM 7"]],
+payment:"Coins",
+map:"https://maps.app.goo.gl/zb2iVPW3aEYbW8Wz7",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar PV7 Taman Melati",
+area:"Melawati",
+address:"PV7, Melati Utama 2, Taman Melati",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/KVfAngeWQX9uLut56",
+lat:null,lon:null
+},
+
+{
+name:"LaundryBar Pusat Bandar Seri Gombak",
+area:"Gombak",
+address:"Pusat Bandar Seri Gombak",
+washers:[["Washer","RM 6"]],
+dryers:[["Dryer","RM 5"]],
+combo:"3-in-1 Wash & Dry: RM 11",
+payment:"Token / LB PayLinker cashless payment system",
+map:"https://maps.app.goo.gl/3g7Qzp7bgg2KPHMw8",
+lat:null,lon:null
+},
+
+{
+name:"Laundry Xpress Sri Gombak SG3/17",
+area:"Gombak",
+address:"Jalan SG 3/17, Taman Sri Gombak",
+washers:[["18kg washer","RM 7"],["28kg washer","RM 11"]],
+dryers:[["14kg dryer","RM 4"],["21kg dryer","RM 6"],["28kg dryer","RM 8"]],
+payment:"Token / QR",
+map:"https://maps.app.goo.gl/vukHk67Ap5beV5e56",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Sri Gombak Fasa 3",
+area:"Gombak",
+address:"Sri Gombak Fasa 3",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/U7ZFj2wgYKVhJpFw9",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Sri Gombak",
+area:"Gombak",
+address:"Sri Gombak, Batu Caves",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/MDmiKe4JuLDL7bTR6",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Gombak Ria",
+area:"Batu Caves",
+address:"Gombak Ria, Batu Caves",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/Vhdr3HKKyW61pDno8",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Gombak Permai",
+area:"Batu Caves",
+address:"Gombak Permai, Batu Caves",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/57ojEtXeobTGwhFC7",
+lat:null,lon:null
+},
+
+{
+name:"dobiQueen Sungai Tua",
+area:"Batu Caves",
+address:"Sungai Tua, Batu Caves",
+washers:[["12kg washer","RM 3"],["16kg washer","RM 7"],["32kg washer","RM 12"]],
+dryers:[["19kg dryer","RM 6"]],
+payment:"dobiQueen App",
+map:"https://maps.app.goo.gl/qnBXRNbtqgz9WYCv5",
+lat:null,lon:null
+},
+
+{
+name:"Cleanpro Express Taman Gombak Permai",
+area:"Batu Caves",
+address:"Taman Gombak Permai",
+washers:[["9kg washer","RM 5"],["14kg washer","RM 6.50"],["25kg washer","RM 11"]],
+dryers:[["14kg dryer","RM 4.50"]],
+payment:"Token",
+map:"https://maps.app.goo.gl/Duya3fWqaHaRme9e8",
+lat:null,lon:null
+}
+
+];
+
+// Elements
+const resultsEl = document.getElementById("results");
+const countEl = document.getElementById("count");
+const statusEl = document.getElementById("status");
+const locateBtn = document.getElementById("locateBtn");
+const searchInput = document.getElementById("searchInput");
+
+let selectedFilter = "all";
+let userLocation = null;
+
+// Calculate distance using Haversine formula
+function distanceKm(lat1,lon1,lat2,lon2) {
+  const rad = value => value*Math.PI/180;
+  const R = 6371;
+
+  const dLat = rad(lat2-lat1);
+  const dLon = rad(lon2-lon1);
+
+  const a =
+    Math.sin(dLat/2)**2 +
+    Math.cos(rad(lat1))*Math.cos(rad(lat2))*
+    Math.sin(dLon/2)**2;
+
+  return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+// Escape HTML
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[char]));
+}
+
+// Generate price items
+function priceHTML(items) {
+  if (!items || !items.length) {
+    return '<div class="hint">Price not provided</div>';
+  }
+
+  return items.map(item=>`
+    <div class="price-item">
+      <span>${escapeHTML(item[0])}</span>
+      <strong>${escapeHTML(item[1])}</strong>
+    </div>
+  `).join("");
+}
+
+// Render laundry cards
+function renderResults() {
+
+  const keyword = searchInput.value.toLowerCase().trim();
+
+  let filtered = laundries.filter(place=>{
+
+    const matchesSearch =
+      place.name.toLowerCase().includes(keyword) ||
+      place.address.toLowerCase().includes(keyword) ||
+      place.area.toLowerCase().includes(keyword) ||
+      place.payment.toLowerCase().includes(keyword);
+
+    const matchesFilter =
+      selectedFilter==="all" ||
+      (selectedFilter==="iium" && place.area==="IIUM Mahallah") ||
+      (selectedFilter==="gombak" && place.area==="Gombak") ||
+      (selectedFilter==="melawati" && place.area==="Melawati") ||
+      (selectedFilter==="batu" && place.area==="Batu Caves");
+
+    return matchesSearch && matchesFilter;
+  });
+
+  // Sort by distance only when valid coordinates exist.
+  if (userLocation) {
+    filtered = filtered.map(place=>({
+      ...place,
+      distance:
+        Number.isFinite(place.lat) &&
+        Number.isFinite(place.lon)
+        ? distanceKm(
+            userLocation.lat,
+            userLocation.lon,
+            place.lat,
+            place.lon
+          )
+        : null
+    }));
+
+    filtered.sort((a,b)=>{
+      if(a.distance===null) return 1;
+      if(b.distance===null) return -1;
+      return a.distance-b.distance;
+    });
+  }
+
+  countEl.textContent =
+    `${filtered.length} of ${laundries.length} locations`;
+
+  if (!filtered.length) {
+    resultsEl.innerHTML = `
+      <div class="empty">
+        No laundry locations found.
+        Try another name or area.
+      </div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = filtered.map(place=>{
+
+    let distanceLabel = userLocation
+      ? (place.distance===null
+          ? "Distance unavailable"
+          : place.distance<1
+            ? `${Math.round(place.distance*1000)} m away`
+            : `${place.distance.toFixed(2)} km away`)
+      : "Location listed";
+
+    return `
+    <article class="card">
+
+      <div class="topline">
+        <div>
+          <h3>${escapeHTML(place.name)}</h3>
+        </div>
+        <span class="distance">${distanceLabel}</span>
+      </div>
+
+      <p class="address">
+        📍 ${escapeHTML(place.address)}
+      </p>
+
+      <span class="tag">
+        ${escapeHTML(place.area)}
+      </span>
+
+      <div class="price-heading">
+        🧺 Washing prices
+      </div>
+
+      <div class="price-list">
+        ${priceHTML(place.washers)}
+      </div>
+
+      <div class="price-heading">
+        🌬️ Drying prices
+      </div>
+
+      <div class="price-list">
+        ${priceHTML(place.dryers)}
+      </div>
+
+      ${place.combo ? `
+        <div class="price-heading">
+          ⭐ Special package
+        </div>
+        <div class="price-item">
+          <strong>${escapeHTML(place.combo)}</strong>
+        </div>
+      ` : ""}
+
+      <div class="payment">
+        💳 <strong>Payment method:</strong><br>
+        ${escapeHTML(place.payment)}
+      </div>
+
+      <p class="extra">
+        Prices are based on collected information.
+        Please verify with the laundry operator.
+      </p>
+
+      <a
+        class="maplink"
+        href="${escapeHTML(place.map)}"
+        target="_blank"
+        rel="noopener noreferrer">
+        📍 Open in Google Maps ↗
+      </a>
+
+    </article>`;
+  }).join("");
+}
+
+// Search
+searchInput.addEventListener("input",renderResults);
+
+// Category filters
+document.querySelectorAll(".filters button").forEach(button=>{
+  button.addEventListener("click",()=>{
+
+    document.querySelectorAll(".filters button")
+      .forEach(btn=>btn.classList.remove("active"));
+
+    button.classList.add("active");
+    selectedFilter = button.dataset.filter;
+
+    renderResults();
+  });
+});
+
+// Detect user's location
+locateBtn.addEventListener("click",()=>{
+
+  if (!("geolocation" in navigator)) {
+    statusEl.textContent =
+      "Location detection is not supported by this browser.";
+    return;
+  }
+
+  locateBtn.disabled = true;
+  locateBtn.textContent = "Detecting location...";
+
+  statusEl.textContent =
+    "Please allow location access when your browser asks.";
+
+  navigator.geolocation.getCurrentPosition(
+
+    position=>{
+
+      const {latitude,longitude,accuracy} = position.coords;
+
+      userLocation = {
+        lat:latitude,
+        lon:longitude
+      };
+
+      const mappedCount = laundries.filter(
+        p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)
+      ).length;
+
+      statusEl.textContent =
+        `Location detected (accuracy approximately ${Math.round(accuracy)} m). ` +
+        `${mappedCount} of ${laundries.length} laundries have coordinates for distance calculation.`;
+
+      renderResults();
+
+      locateBtn.disabled = false;
+      locateBtn.textContent = "↻ Update my location";
+    },
+
+    error=>{
+
+      const messages = {
+        1:"Location permission denied. Please enable location access in your browser settings.",
+        2:"Your location could not be determined. Please try again.",
+        3:"Location request timed out. Please try again."
+      };
+
+      statusEl.textContent =
+        messages[error.code] || "Unable to detect your location.";
+
+      locateBtn.disabled = false;
+      locateBtn.textContent = "📍 Try again";
+    },
+
+    {
+      enableHighAccuracy:true,
+      timeout:15000,
+      maximumAge:60000
+    }
+  );
+});
+
+// Initial display
+renderResults();
+
+</script>
+</body>
+</html>
